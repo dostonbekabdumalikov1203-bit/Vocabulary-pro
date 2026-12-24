@@ -1,0 +1,259 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vocabulary Pro</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0b1120;
+    color: white;
+}
+
+header {
+    padding: 25px 18px;
+    background: #111c35;
+    text-align: center;
+}
+
+header h1 {
+    color: #60a5fa;
+    font-size: 28px;
+    margin: 0;
+}
+
+header p {
+    color: #aab8d0;
+}
+
+.container {
+    max-width: 650px;
+    margin: auto;
+    padding: 20px;
+}
+
+.search {
+    width: 100%;
+    padding: 15px;
+    border-radius: 12px;
+    border: 1px solid #334155;
+    background: #17243c;
+    color: white;
+    font-size: 16px;
+    margin-bottom: 18px;
+}
+
+.levels {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.levels button {
+    flex: 1;
+    min-width: 48px;
+    padding: 12px 5px;
+    border: none;
+    border-radius: 9px;
+    background: #1e3a5f;
+    color: white;
+    font-weight: bold;
+}
+
+.levels button.active {
+    background: #2563eb;
+}
+
+.card {
+    background: #17243c;
+    border: 1px solid #334155;
+    border-radius: 18px;
+    padding: 30px 20px;
+    text-align: center;
+}
+
+.level-label {
+    color: #60a5fa;
+    font-weight: bold;
+}
+
+#word {
+    font-size: 34px;
+    margin: 20px 0;
+}
+
+#translation {
+    color: #a5b4fc;
+    font-size: 23px;
+    min-height: 30px;
+}
+
+.main-btn {
+    width: 100%;
+    padding: 15px;
+    margin-top: 14px;
+    border: none;
+    border-radius: 10px;
+    background: #2563eb;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.main-btn.secondary {
+    background: #334155;
+}
+
+footer {
+    text-align: center;
+    color: #64748b;
+    padding: 30px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>VOCABULARY PRO</h1>
+    <p>English Vocabulary Learning Platform</p>
+</header>
+
+<div class="container">
+
+    <input
+        class="search"
+        id="search"
+        placeholder="So'z qidirish..."
+        oninput="searchWord()"
+    >
+
+    <div class="levels">
+        <button class="active" onclick="setLevel('A1',this)">A1</button>
+        <button onclick="setLevel('A2',this)">A2</button>
+        <button onclick="setLevel('B1',this)">B1</button>
+        <button onclick="setLevel('B2',this)">B2</button>
+        <button onclick="setLevel('C1',this)">C1</button>
+    </div>
+
+    <div class="card">
+        <div class="level-label" id="level">A1 LEVEL</div>
+        <h2 id="word">Apple</h2>
+        <div id="translation">Tarjimani ko'rish uchun bosing</div>
+
+        <button class="main-btn" onclick="showTranslation()">
+            Tarjimasini ko'rsatish
+        </button>
+
+        <button class="main-btn secondary" onclick="nextWord()">
+            Keyingi so'z →
+        </button>
+    </div>
+
+</div>
+
+<footer>
+    VOCABULARY PRO © 2026
+</footer>
+
+<script>
+const words = [
+    {en:"Apple",uz:"Olma",level:"A1"},
+    {en:"Book",uz:"Kitob",level:"A1"},
+    {en:"Water",uz:"Suv",level:"A1"},
+    {en:"Family",uz:"Oila",level:"A1"},
+    {en:"School",uz:"Maktab",level:"A1"},
+
+    {en:"Beautiful",uz:"Chiroyli",level:"A2"},
+    {en:"Improve",uz:"Yaxshilamoq",level:"A2"},
+    {en:"Expensive",uz:"Qimmat",level:"A2"},
+
+    {en:"Environment",uz:"Atrof-muhit",level:"B1"},
+    {en:"Opportunity",uz:"Imkoniyat",level:"B1"},
+
+    {en:"Achievement",uz:"Yutuq",level:"B2"},
+    {en:"Consequence",uz:"Oqibat",level:"B2"},
+
+    {en:"Sustainable",uz:"Barqaror",level:"C1"},
+    {en:"Inevitable",uz:"Muqarrar",level:"C1"}
+];
+
+let currentLevel = "A1";
+let currentIndex = 0;
+let currentWords = words.filter(w => w.level === currentLevel);
+
+function displayWord() {
+    if (!currentWords.length) return;
+
+    const item = currentWords[currentIndex];
+
+    document.getElementById("word").textContent = item.en;
+    document.getElementById("level").textContent = item.level + " LEVEL";
+    document.getElementById("translation").textContent =
+        "Tarjimani ko'rish uchun bosing";
+}
+
+function showTranslation() {
+    if (!currentWords.length) return;
+
+    document.getElementById("translation").textContent =
+        currentWords[currentIndex].uz;
+}
+
+function nextWord() {
+    if (!currentWords.length) return;
+
+    currentIndex = (currentIndex + 1) % currentWords.length;
+    displayWord();
+}
+
+function setLevel(level, button) {
+    currentLevel = level;
+    currentWords = words.filter(w => w.level === level);
+    currentIndex = 0;
+
+    document.querySelectorAll(".levels button").forEach(b => {
+        b.classList.remove("active");
+    });
+
+    button.classList.add("active");
+    displayWord();
+}
+
+function searchWord() {
+    const query = document.getElementById("search")
+        .value.trim().toLowerCase();
+
+    const found = words.find(w =>
+        w.en.toLowerCase() === query ||
+        w.uz.toLowerCase() === query
+    );
+
+    if (found) {
+        currentLevel = found.level;
+        currentWords = words.filter(w => w.level === found.level);
+        currentIndex = currentWords.indexOf(found);
+
+        document.querySelectorAll(".levels button").forEach(b => {
+            b.classList.toggle("active", b.textContent === found.level);
+        });
+
+        displayWord();
+        showTranslation();
+    }
+}
+
+displayWord();
+</script>
+
+</body>
+</html>
